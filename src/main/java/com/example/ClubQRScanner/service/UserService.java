@@ -1,6 +1,6 @@
 package com.example.ClubQRScanner.service;
 
-import com.example.ClubQRScanner.entity.QrCode;
+import com.example.ClubQRScanner.dto.UserResponse;
 import com.example.ClubQRScanner.entity.User;
 import com.example.ClubQRScanner.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -18,28 +18,44 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    public Optional<User> findUserById(Long id){
-        return userRepository.findById(id);
+    public Optional<UserResponse> findUserById(Long id) {
+        return userRepository.findById(id)
+                .map(user -> new UserResponse(
+                        user.getId(),
+                        user.getLastName(),
+                        user.getFirstName(),
+                        user.getMiddleName()
+                ));
     }
 
-    public List<User> findAllUsers(){
-        return userRepository.findAll();
+    public List<UserResponse> findAllUsers(){
+        return userRepository.findAll()
+                .stream()
+                .map (user -> new UserResponse(
+                        user.getId(),
+                        user.getLastName(),
+                        user.getFirstName(),
+                        user.getMiddleName()
+                ))
+                .toList();
     }
 
 
-    public User createNewUser(String lastName, String firstName, String middleName){
+    public UserResponse createNewUser(String lastName, String firstName, String middleName){
 
-        return userRepository.save(new User(lastName, firstName, middleName));
+        User user =  userRepository.save(new User(lastName, firstName, middleName));
+        return new UserResponse(user.getId(), user.getLastName(), user.getFirstName(), user.getMiddleName());
     }
 
     @Transactional
-    public void updateUser (Long id, String lastName, String firstName, String middleName){
-        Optional<User> user = findUserById(id);
+    public UserResponse updateUser (Long id, String lastName, String firstName, String middleName){
+        Optional<User> user = userRepository.findById(id);
         if (user.isPresent()) {
             User usr = user.get();
             usr.setLastName(lastName);
             usr.setFirstName(firstName);
             usr.setMiddleName(middleName);
+            return new UserResponse(id, lastName, firstName, middleName);
         }
         else {
             throw new RuntimeException("Ошибка обновления: пользователь не найден");

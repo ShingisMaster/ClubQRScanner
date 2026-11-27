@@ -24,10 +24,10 @@ public class QrCodeService {
     }
 
     //мб сделать войд
-    public QrCode generateNewQrCode (User user){
+    public void generateNewQrCode (User user){
 
         UUID newCode = UUID.randomUUID();
-        return qrCodeRepository.save(new QrCode(user,newCode));
+        qrCodeRepository.save(new QrCode(user,newCode));
     }
 
     @Transactional
