@@ -1,9 +1,15 @@
 package com.example.ClubQRScanner.dto;
 
-import org.openapitools.jackson.nullable.JsonNullable;
+import jakarta.validation.constraints.Size;
+
 
 public record PatchUserRequest(
-        JsonNullable<String> lastName,
-        JsonNullable<String> firstName,
-        JsonNullable<String> middleName
+        @Size(max = 100)
+        String lastName,
+
+        @Size(max = 100)
+        String firstName,
+
+        @Size(max = 100)
+        String middleName
 ) {}

@@ -86,16 +86,16 @@ public class UserService {
 
         User user = userOptional.get();
 
-        if (request.lastName().isPresent()) {
-            user.setLastName(request.lastName().get());
+        if (request.lastName() != null) {
+            user.setLastName(request.lastName());
         }
 
-        if (request.firstName().isPresent()) {
-            user.setFirstName(request.firstName().get());
+        if (request.firstName() != null) {
+            user.setFirstName(request.firstName());
         }
 
-        if (request.middleName().isPresent()) {
-            user.setMiddleName(request.middleName().get());
+        if (request.middleName() != null) {
+            user.setMiddleName(request.middleName());
         }
 
         return new UserResponse(
