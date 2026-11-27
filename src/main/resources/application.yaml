@@ -1,3 +1,14 @@
 spring:
   application:
-    name: ClubQRScanner
+    name: ClubQRScannerApplication
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/QRClub
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
