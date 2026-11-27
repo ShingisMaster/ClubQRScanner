@@ -1,5 +1,6 @@
 package com.example.ClubQRScanner.service;
 
+import com.example.ClubQRScanner.dto.PatchUserRequest;
 import com.example.ClubQRScanner.dto.UserResponse;
 import com.example.ClubQRScanner.entity.User;
 import com.example.ClubQRScanner.repository.UserRepository;
@@ -72,6 +73,37 @@ public class UserService {
         } else {
             throw new RuntimeException("Ошибка удаления: пользователь не найден");
         }
+    }
+
+
+    @Transactional
+    public UserResponse patchUser(Long id, PatchUserRequest request) {
+        Optional<User> userOptional = userRepository.findById(id);
+
+        if (userOptional.isEmpty()) {
+            throw new RuntimeException("Пользователь не найден");
+        }
+
+        User user = userOptional.get();
+
+        if (request.lastName().isPresent()) {
+            user.setLastName(request.lastName().get());
+        }
+
+        if (request.firstName().isPresent()) {
+            user.setFirstName(request.firstName().get());
+        }
+
+        if (request.middleName().isPresent()) {
+            user.setMiddleName(request.middleName().get());
+        }
+
+        return new UserResponse(
+                user.getId(),
+                user.getLastName(),
+                user.getFirstName(),
+                user.getMiddleName()
+        );
     }
 
 }
