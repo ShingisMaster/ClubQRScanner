@@ -1,4 +1,4 @@
-package com.example.ClubQRScanner.dto;
+package com.example.ClubQRScanner.dto.user;
 
 public record UserResponse(
         Long id,

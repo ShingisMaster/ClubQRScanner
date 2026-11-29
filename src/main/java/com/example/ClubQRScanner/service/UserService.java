@@ -1,7 +1,7 @@
 package com.example.ClubQRScanner.service;
 
-import com.example.ClubQRScanner.dto.PatchUserRequest;
-import com.example.ClubQRScanner.dto.UserResponse;
+import com.example.ClubQRScanner.dto.user.PatchUserRequest;
+import com.example.ClubQRScanner.dto.user.UserResponse;
 import com.example.ClubQRScanner.entity.User;
 import com.example.ClubQRScanner.repository.UserRepository;
 import jakarta.transaction.Transactional;
@@ -14,38 +14,34 @@ import java.util.Optional;
 public class UserService {
     private final UserRepository userRepository;
 
+    private UserResponse mapToResponse(User user) {
+        return new UserResponse(
+                user.getId(),
+                user.getLastName(),
+                user.getFirstName(),
+                user.getMiddleName()
+        );
+    }
+
     public UserService(UserRepository userRepository) {
 
         this.userRepository = userRepository;
     }
 
+
     public Optional<UserResponse> findUserById(Long id) {
-        return userRepository.findById(id)
-                .map(user -> new UserResponse(
-                        user.getId(),
-                        user.getLastName(),
-                        user.getFirstName(),
-                        user.getMiddleName()
-                ));
+        return userRepository.findById(id).map(this::mapToResponse);
     }
 
     public List<UserResponse> findAllUsers(){
-        return userRepository.findAll()
-                .stream()
-                .map (user -> new UserResponse(
-                        user.getId(),
-                        user.getLastName(),
-                        user.getFirstName(),
-                        user.getMiddleName()
-                ))
-                .toList();
+        return userRepository.findAll().stream().map(this::mapToResponse).toList();
     }
 
 
     public UserResponse createNewUser(String lastName, String firstName, String middleName){
 
         User user =  userRepository.save(new User(lastName, firstName, middleName));
-        return new UserResponse(user.getId(), user.getLastName(), user.getFirstName(), user.getMiddleName());
+        return  mapToResponse(user);
     }
 
     @Transactional
@@ -56,7 +52,7 @@ public class UserService {
             usr.setLastName(lastName);
             usr.setFirstName(firstName);
             usr.setMiddleName(middleName);
-            return new UserResponse(id, lastName, firstName, middleName);
+            return mapToResponse(usr);
         }
         else {
             throw new RuntimeException("Ошибка обновления: пользователь не найден");
@@ -98,12 +94,7 @@ public class UserService {
             user.setMiddleName(request.middleName());
         }
 
-        return new UserResponse(
-                user.getId(),
-                user.getLastName(),
-                user.getFirstName(),
-                user.getMiddleName()
-        );
+        return mapToResponse(user);
     }
 
 }

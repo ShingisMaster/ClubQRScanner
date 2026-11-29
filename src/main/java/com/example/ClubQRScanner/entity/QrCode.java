@@ -39,4 +39,16 @@ public class QrCode {
     public User getUser() {
         return user;
     }
+
+    public UUID getCode() {
+        return code;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public boolean isUsed() {
+        return used;
+    }
 }

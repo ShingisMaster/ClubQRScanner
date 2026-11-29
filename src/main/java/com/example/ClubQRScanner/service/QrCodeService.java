@@ -1,11 +1,16 @@
 package com.example.ClubQRScanner.service;
 
-import com.example.ClubQRScanner.dto.AuthorizationResponse;
+import com.example.ClubQRScanner.dto.qrcode.QrCodeResponse;
 import com.example.ClubQRScanner.entity.QrCode;
 import com.example.ClubQRScanner.entity.User;
 import com.example.ClubQRScanner.repository.QrCodeRepository;
-import jakarta.transaction.Transactional;
+import jakarta.persistence.PersistenceContext;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
+import jakarta.persistence.EntityManager;
+
+
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -14,41 +19,62 @@ public class QrCodeService {
 
     private final QrCodeRepository qrCodeRepository;
 
-    public QrCodeService(QrCodeRepository qrCodeRepository) {
+    @PersistenceContext
+    private final EntityManager entityManager;
+
+
+    private QrCodeResponse mapToResponse(QrCode qr) {
+        return new QrCodeResponse(
+                qr.getId(),
+                qr.getUser().getId(),
+                qr.getCode(),
+                qr.isUsed()
+        );
+    }
+
+    public QrCodeService(QrCodeRepository qrCodeRepository, EntityManager entityManager) {
      this.qrCodeRepository = qrCodeRepository;
-
-
-    }
-    public Optional<QrCode> findValidQrCode(UUID code){
-        return qrCodeRepository.findByCodeAndUsedFalse(code);
+     this.entityManager = entityManager;
     }
 
-    //мб сделать войд
-    public void generateNewQrCode (User user){
+    @Transactional(readOnly = true)
+    public Optional<QrCodeResponse> findById(Long id){
+        return qrCodeRepository.findById(id).map(this::mapToResponse);
+    }
 
-        UUID newCode = UUID.randomUUID();
-        qrCodeRepository.save(new QrCode(user,newCode));
+    @Transactional(readOnly = true)
+    public List<QrCodeResponse> findAllByUserId(Long userId){
+        return qrCodeRepository.findAllByUserId(userId).stream().map(this::mapToResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Optional<QrCodeResponse> findValidQrCode(UUID code){
+        return qrCodeRepository.findByCodeAndUsedFalse(code).map(this::mapToResponse);
     }
 
     @Transactional
-    public AuthorizationResponse authorizeByQrCode (UUID code){
-        Optional<QrCode> res = findValidQrCode(code);
-        if (res.isPresent()) {
+    public QrCodeResponse generateNewQrCode(Long userId) {
+        User user = entityManager.getReference(User.class, userId);
+        UUID newCode = UUID.randomUUID();
 
-            QrCode qr = res.get();
-            User user = qr.getUser();
+        QrCode qrCode = qrCodeRepository.save(
+                new QrCode(user, newCode)
+        );
 
-            qr.setUsed(true);
-            generateNewQrCode(user);
+        return mapToResponse(qrCode);
+    }
 
-            return new AuthorizationResponse(user.getLastName(), user.getFirstName(), user.getMiddleName());
 
+    @Transactional
+    void markAsUsed(Long qrCodeId) {
+        Optional<QrCode> qrCodeOptional = qrCodeRepository.findById(qrCodeId);
+
+        if (qrCodeOptional.isPresent()) {
+            QrCode qrCode = qrCodeOptional.get();
+            qrCode.setUsed(true);
+        } else {
+            throw new RuntimeException("Ошибка пометки QR: QR-код не найден");
         }
-        else {
-            throw new RuntimeException("Ошибка авторизации: не валидный Qr");
-
-        }
-
     }
 
 }

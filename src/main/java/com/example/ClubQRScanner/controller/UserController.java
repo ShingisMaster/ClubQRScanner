@@ -1,10 +1,10 @@
 package com.example.ClubQRScanner.controller;
 
 
-import com.example.ClubQRScanner.dto.CreateUserRequest;
-import com.example.ClubQRScanner.dto.PatchUserRequest;
-import com.example.ClubQRScanner.dto.UpdateUserRequest;
-import com.example.ClubQRScanner.dto.UserResponse;
+import com.example.ClubQRScanner.dto.user.CreateUserRequest;
+import com.example.ClubQRScanner.dto.user.PatchUserRequest;
+import com.example.ClubQRScanner.dto.user.UpdateUserRequest;
+import com.example.ClubQRScanner.dto.user.UserResponse;
 import com.example.ClubQRScanner.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;

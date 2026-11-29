@@ -1,4 +1,4 @@
-package com.example.ClubQRScanner.dto;
+package com.example.ClubQRScanner.dto.user;
 
 import jakarta.validation.constraints.Size;
 
