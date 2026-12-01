@@ -1,4 +1,7 @@
 package com.example.ClubQRScanner.dto.authorization;
 
-public class AuthorizationResponse {
-}
+public record AuthorizationResponse(
+        String lastName,
+        String firstName,
+        String middleName
+) {}
