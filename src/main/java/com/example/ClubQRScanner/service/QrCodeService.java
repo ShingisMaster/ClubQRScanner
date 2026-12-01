@@ -1,6 +1,8 @@
 package com.example.ClubQRScanner.service;
 
+import com.example.ClubQRScanner.dto.qrcode.PatchQrCodeRequest;
 import com.example.ClubQRScanner.dto.qrcode.QrCodeResponse;
+import com.example.ClubQRScanner.dto.qrcode.UpdateQrCodeRequest;
 import com.example.ClubQRScanner.entity.QrCode;
 import com.example.ClubQRScanner.entity.User;
 import com.example.ClubQRScanner.repository.QrCodeRepository;
@@ -46,18 +48,23 @@ public class QrCodeService {
     }
 
     @Transactional(readOnly = true)
-    public List<QrCodeResponse> findAllByUserId(Long userId){
+    public List<QrCodeResponse> findAllByUserId(Long userId) {
         return qrCodeRepository.findAllByUserId(userId).stream().map(this::mapToResponse).toList();
     }
 
     @Transactional(readOnly = true)
-    public Optional<QrCodeResponse> findValidQrCode(UUID code){
+    public Optional<QrCodeResponse> findValidQrCode(UUID code) {
         return qrCodeRepository.findByCodeAndUsedFalse(code).map(this::mapToResponse);
     }
 
     @Transactional
     public QrCodeResponse generateNewQrCode(Long userId) {
-        User user = entityManager.getReference(User.class, userId);
+        User user = entityManager.find(User.class, userId);
+
+        if (user == null) {
+            throw new RuntimeException("Ошибка создания qr-кода: пользователь не найден");
+        }
+
         UUID newCode = UUID.randomUUID();
 
         QrCode qrCode = qrCodeRepository.save(
@@ -70,6 +77,7 @@ public class QrCodeService {
 
     @Transactional
     void markAsUsed(Long qrCodeId) {
+
         Optional<QrCode> qrCodeOptional = qrCodeRepository.findById(qrCodeId);
 
         if (qrCodeOptional.isPresent()) {
@@ -77,8 +85,68 @@ public class QrCodeService {
             qrCode.setUsed(true);
             qrCode.setUsedAt(LocalDateTime.now());
         } else {
-            throw new RuntimeException("Ошибка пометки QR: QR-код не найден");
+            throw new RuntimeException("Ошибка пометки qr-кода: код не найден");
         }
     }
+
+    @Transactional
+    public void deleteQrCode(Long id) {
+
+        Optional<QrCode> qrCodeOptional = qrCodeRepository.findById(id);
+        if(qrCodeOptional.isPresent()){
+            qrCodeRepository.delete(qrCodeOptional.get());
+        }
+        else{
+            throw new RuntimeException("Ошибка удаления: qr-код не найден");
+        }
+
+    }
+
+    @Transactional
+    public QrCodeResponse updateQrCode(Long id, UpdateQrCodeRequest request){
+
+        Optional<QrCode> qrCodeOptional = qrCodeRepository.findById(id);
+
+        if (qrCodeOptional.isPresent()) {
+
+            QrCode qrCode = qrCodeOptional.get();
+
+            qrCode.setCode(request.code());
+            qrCode.setUsed(request.used());
+            qrCode.setUsedAt(request.usedAt());
+
+            return mapToResponse(qrCode);
+
+        } else {
+            throw new RuntimeException("Ошибка обновления qr-кода: код не найден");
+
+        }
+    }
+    @Transactional
+    public QrCodeResponse patchQrCode(Long id, PatchQrCodeRequest request) {
+
+        Optional<QrCode> qrCodeOptional = qrCodeRepository.findById(id);
+
+        if (qrCodeOptional.isEmpty()) {
+            throw new RuntimeException("Ошибка обновления qr-кода: код не найден");
+        }
+
+        QrCode qrCode = qrCodeOptional.get();
+
+        if (request.code() != null) {
+            qrCode.setCode(request.code());
+        }
+
+        if (request.used() != null) {
+            qrCode.setUsed(request.used());
+        }
+
+        if (request.usedAt() != null) {
+            qrCode.setUsedAt(request.usedAt());
+        }
+
+        return mapToResponse(qrCode);
+    }
+
 
 }

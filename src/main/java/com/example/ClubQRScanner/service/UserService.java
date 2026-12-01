@@ -1,6 +1,8 @@
 package com.example.ClubQRScanner.service;
 
+import com.example.ClubQRScanner.dto.user.CreateUserRequest;
 import com.example.ClubQRScanner.dto.user.PatchUserRequest;
+import com.example.ClubQRScanner.dto.user.UpdateUserRequest;
 import com.example.ClubQRScanner.dto.user.UserResponse;
 import com.example.ClubQRScanner.entity.User;
 import com.example.ClubQRScanner.repository.UserRepository;
@@ -38,20 +40,20 @@ public class UserService {
     }
 
 
-    public UserResponse createNewUser(String lastName, String firstName, String middleName){
+    public UserResponse createNewUser(CreateUserRequest request){
 
-        User user =  userRepository.save(new User(lastName, firstName, middleName));
+        User user =  userRepository.save(new User(request.lastName(), request.firstName(), request.middleName()));
         return  mapToResponse(user);
     }
 
     @Transactional
-    public UserResponse updateUser (Long id, String lastName, String firstName, String middleName){
+    public UserResponse updateUser (Long id, UpdateUserRequest request){
         Optional<User> user = userRepository.findById(id);
         if (user.isPresent()) {
             User usr = user.get();
-            usr.setLastName(lastName);
-            usr.setFirstName(firstName);
-            usr.setMiddleName(middleName);
+            usr.setLastName(request.lastName());
+            usr.setFirstName(request.firstName());
+            usr.setMiddleName(request.middleName());
             return mapToResponse(usr);
         }
         else {
@@ -64,8 +66,13 @@ public class UserService {
 
     @Transactional
     public void deleteUser(Long id) {
-        if (userRepository.existsById(id)) {
-            userRepository.deleteById(id);
+
+        Optional<User> userOptional = userRepository.findById(id);
+
+        if (userOptional.isPresent()) {
+
+            userRepository.delete(userOptional.get());
+
         } else {
             throw new RuntimeException("Ошибка удаления: пользователь не найден");
         }

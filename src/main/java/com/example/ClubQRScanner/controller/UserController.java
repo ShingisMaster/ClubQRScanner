@@ -42,11 +42,7 @@ public class UserController {
     @PostMapping
     public ResponseEntity<UserResponse> createUser (@Valid @RequestBody CreateUserRequest request){
 
-        UserResponse user = userService.createNewUser(
-                request.lastName(),
-                request.firstName(),
-                request.middleName()
-        );
+        UserResponse user = userService.createNewUser(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
@@ -59,12 +55,8 @@ public class UserController {
 
     @PutMapping("/{id}")
     public ResponseEntity<UserResponse> updateUser(@PathVariable Long id, @Valid @RequestBody UpdateUserRequest request) {
-        UserResponse user = userService.updateUser(
-                id,
-                request.lastName(),
-                request.firstName(),
-                request.middleName()
-        );
+
+        UserResponse user = userService.updateUser(id, request);
 
         return ResponseEntity.ok(user);
     }
