@@ -10,7 +10,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/qr-codes")
-
+//add put patch delete
 public class QrCodeController {
 
     private final QrCodeService qrCodeService;

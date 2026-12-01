@@ -1,6 +1,7 @@
 package com.example.ClubQRScanner.entity;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -21,11 +22,22 @@ public class QrCode {
     @Column(name = "used", nullable = false)
     private boolean used;
 
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "used_at")
+    private LocalDateTime usedAt;
+
     public QrCode(User user, UUID code){
         this.user = user;
         this.code = code;
     }
     protected QrCode() {
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
     }
 
     public void setUsed(boolean used) {
@@ -46,6 +58,18 @@ public class QrCode {
 
     public Long getId() {
         return id;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUsedAt() {
+        return usedAt;
+    }
+
+    public void setUsedAt(LocalDateTime usedAt) {
+        this.usedAt = usedAt;
     }
 
     public boolean isUsed() {

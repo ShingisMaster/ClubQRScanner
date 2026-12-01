@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityManager;
 
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -28,7 +29,9 @@ public class QrCodeService {
                 qr.getId(),
                 qr.getUser().getId(),
                 qr.getCode(),
-                qr.isUsed()
+                qr.isUsed(),
+                qr.getCreatedAt(),
+                qr.getUsedAt()
         );
     }
 
@@ -72,6 +75,7 @@ public class QrCodeService {
         if (qrCodeOptional.isPresent()) {
             QrCode qrCode = qrCodeOptional.get();
             qrCode.setUsed(true);
+            qrCode.setUsedAt(LocalDateTime.now());
         } else {
             throw new RuntimeException("Ошибка пометки QR: QR-код не найден");
         }
