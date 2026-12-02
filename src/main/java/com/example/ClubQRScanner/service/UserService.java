@@ -6,7 +6,7 @@ import com.example.ClubQRScanner.dto.user.UpdateUserRequest;
 import com.example.ClubQRScanner.dto.user.UserResponse;
 import com.example.ClubQRScanner.entity.User;
 import com.example.ClubQRScanner.repository.UserRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -38,6 +38,7 @@ public class UserService {
     public List<UserResponse> findAllUsers(){
         return userRepository.findAll().stream().map(this::mapToResponse).toList();
     }
+
 
 
     public UserResponse createNewUser(CreateUserRequest request){

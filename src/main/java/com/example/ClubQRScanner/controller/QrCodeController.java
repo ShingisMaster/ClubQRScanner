@@ -12,7 +12,7 @@ import jakarta.validation.Valid;
 
 import java.util.List;
 import java.util.Optional;
-
+//проверки на возврат состояний?
 @RestController
 @RequestMapping("/api/qr-codes")
 
