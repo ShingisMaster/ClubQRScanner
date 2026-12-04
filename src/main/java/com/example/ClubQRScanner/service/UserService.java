@@ -5,6 +5,7 @@ import com.example.ClubQRScanner.dto.user.PatchUserRequest;
 import com.example.ClubQRScanner.dto.user.UpdateUserRequest;
 import com.example.ClubQRScanner.dto.user.UserResponse;
 import com.example.ClubQRScanner.entity.User;
+import com.example.ClubQRScanner.exception.UserNotFoundException;
 import com.example.ClubQRScanner.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
@@ -31,16 +32,20 @@ public class UserService {
     }
 
 
+    @Transactional(readOnly = true)
     public Optional<UserResponse> findUserById(Long id) {
         return userRepository.findById(id).map(this::mapToResponse);
     }
 
+
+    @Transactional(readOnly = true)
     public List<UserResponse> findAllUsers(){
         return userRepository.findAll().stream().map(this::mapToResponse).toList();
     }
 
 
 
+    @Transactional
     public UserResponse createNewUser(CreateUserRequest request){
 
         User user =  userRepository.save(new User(request.lastName(), request.firstName(), request.middleName()));
@@ -58,8 +63,7 @@ public class UserService {
             return mapToResponse(usr);
         }
         else {
-            throw new RuntimeException("Ошибка обновления: пользователь не найден");
-
+            throw new UserNotFoundException("Пользователь с ID " + id + " не найден");
         }
 
     }
@@ -75,8 +79,8 @@ public class UserService {
             userRepository.delete(userOptional.get());
 
         } else {
-            throw new RuntimeException("Ошибка удаления: пользователь не найден");
-        }
+            throw new UserNotFoundException("Пользователь с ID " + id + " не найден");
+             }
     }
 
 
@@ -85,7 +89,7 @@ public class UserService {
         Optional<User> userOptional = userRepository.findById(id);
 
         if (userOptional.isEmpty()) {
-            throw new RuntimeException("Пользователь не найден");
+            throw new UserNotFoundException("Пользователь с ID " + id + " не найден");
         }
 
         User user = userOptional.get();

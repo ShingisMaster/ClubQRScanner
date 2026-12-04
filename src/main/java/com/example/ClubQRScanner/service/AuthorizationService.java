@@ -5,6 +5,8 @@ import com.example.ClubQRScanner.dto.authorization.AuthorizationRequest;
 import com.example.ClubQRScanner.dto.authorization.AuthorizationResponse;
 import com.example.ClubQRScanner.dto.qrcode.QrCodeResponse;
 import com.example.ClubQRScanner.dto.user.UserResponse;
+import com.example.ClubQRScanner.exception.InvalidQrCodeException;
+import com.example.ClubQRScanner.exception.UserNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,12 +44,12 @@ public class AuthorizationService {
                 return mapToResponse(user.lastName(), user.firstName(), user.middleName());
             }
             else {
-                throw new RuntimeException("Ошибка авторизации: пользователь не найден");
+                throw new UserNotFoundException("Пользователь с ID " + qrCode.userId() + " не найден");
             }
 
         }
         else {
-            throw new RuntimeException("Ошибка авторизации: qr-код не найден");
+            throw new InvalidQrCodeException("QR-код недействителен или уже использован");
         }
 
     }

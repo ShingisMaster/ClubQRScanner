@@ -42,6 +42,12 @@ public class QrCode {
 
     public void setUsed(boolean used) {
         this.used = used;
+
+        if (used) {
+            this.usedAt = LocalDateTime.now();
+        } else {
+            this.usedAt = null;
+        }
     }
 
     public void setCode(UUID code) {
@@ -66,10 +72,6 @@ public class QrCode {
 
     public LocalDateTime getUsedAt() {
         return usedAt;
-    }
-
-    public void setUsedAt(LocalDateTime usedAt) {
-        this.usedAt = usedAt;
     }
 
     public boolean isUsed() {

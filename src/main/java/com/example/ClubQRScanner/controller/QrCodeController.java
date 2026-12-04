@@ -28,12 +28,7 @@ public class QrCodeController {
     public ResponseEntity<QrCodeResponse> getQrCodeById(@PathVariable Long id) {
 
         Optional<QrCodeResponse> qrCode = qrCodeService.findById(id);
-
-        if (qrCode.isPresent()) {
-            return ResponseEntity.ok(qrCode.get());
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+        return  ResponseEntity.of(qrCodeService.findById(id));
     }
 
     @GetMapping("/user/{userId}")

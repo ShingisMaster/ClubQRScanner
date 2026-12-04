@@ -1,6 +1,6 @@
 package com.example.ClubQRScanner.controller;
 
-
+import io.swagger.v3.oas.annotations.tags.Tag;
 import com.example.ClubQRScanner.dto.user.CreateUserRequest;
 import com.example.ClubQRScanner.dto.user.PatchUserRequest;
 import com.example.ClubQRScanner.dto.user.UpdateUserRequest;
@@ -30,15 +30,9 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id){
-        Optional<UserResponse> user = userService.findUserById(id);
-        if (user.isPresent()){
-            return ResponseEntity.ok(user.get());
-        } else {
-            return ResponseEntity.notFound().build();
-        }
+    public ResponseEntity<UserResponse> getUserById(@PathVariable Long id) {
+        return ResponseEntity.of(userService.findUserById(id));
     }
-
     @PostMapping
     public ResponseEntity<UserResponse> createUser (@Valid @RequestBody CreateUserRequest request){
 

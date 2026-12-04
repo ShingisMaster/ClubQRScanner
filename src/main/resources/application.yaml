@@ -3,7 +3,7 @@ spring:
     name: ClubQRScannerApplication
 
   datasource:
-    url: jdbc:postgresql://localhost:5433/QRClub
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/QRClub}
     username: postgres
     password: postgres
     driver-class-name: org.postgresql.Driver
