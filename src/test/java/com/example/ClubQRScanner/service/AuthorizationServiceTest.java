@@ -1,17 +1,22 @@
 package com.example.ClubQRScanner.service;
 
+import com.example.ClubQRScanner.exception.InvalidQrCodeException;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import static org.mockito.Mockito.when;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import org.mockito.junit.jupiter.MockitoExtension;
 import com.example.ClubQRScanner.dto.authorization.AuthorizationRequest;
 import com.example.ClubQRScanner.dto.authorization.AuthorizationResponse;
 import com.example.ClubQRScanner.dto.qrcode.QrCodeResponse;
 import com.example.ClubQRScanner.dto.user.UserResponse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
 import org.junit.jupiter.api.Test;
-import static org.mockito.Mockito.verify;
+
 import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -65,6 +70,24 @@ class AuthorizationServiceTest {
         verify(qrCodeService).markAsUsed(16L);
         verify(qrCodeService).generateNewQrCode(18L);
 
+    }
+
+    @Test
+    void authorizeByQrCode_shouldThrowExceptionWhenQrCodeIsInvalid() {
+
+        UUID code = UUID.randomUUID();
+
+        AuthorizationRequest request = new AuthorizationRequest(code);
+
+        when(qrCodeService.findValidQrCode(code))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                InvalidQrCodeException.class,
+                () -> authorizationService.authorizeByQrCode(request)
+        );
+
+        verifyNoInteractions(userService);
     }
 
 }
