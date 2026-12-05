@@ -1,0 +1,70 @@
+package com.example.ClubQRScanner.service;
+
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import static org.mockito.Mockito.when;
+import org.mockito.junit.jupiter.MockitoExtension;
+import com.example.ClubQRScanner.dto.authorization.AuthorizationRequest;
+import com.example.ClubQRScanner.dto.authorization.AuthorizationResponse;
+import com.example.ClubQRScanner.dto.qrcode.QrCodeResponse;
+import com.example.ClubQRScanner.dto.user.UserResponse;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.verify;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import java.util.UUID;
+
+
+
+
+@ExtendWith(MockitoExtension.class)
+class AuthorizationServiceTest {
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private QrCodeService qrCodeService;
+
+    @InjectMocks
+    private AuthorizationService authorizationService;
+
+
+    @Test
+    void authorizeByQrCode_shouldReturnUserAndGenerateNewQrCode() {
+
+        UUID code = UUID.randomUUID();
+
+        AuthorizationRequest request = new AuthorizationRequest(code);
+
+        QrCodeResponse qrCode = new QrCodeResponse(
+                16L,
+                18L,
+                code,
+                false,
+                LocalDateTime.now(),
+                null
+        );
+
+        UserResponse user = new UserResponse(
+                18L,
+                "Иванов",
+                "Иван",
+                "Иванович"
+        );
+
+        when(qrCodeService.findValidQrCode(code)).thenReturn(Optional.of(qrCode));
+        when(userService.findUserById(18L)).thenReturn(Optional.of(user));
+
+        AuthorizationResponse response = authorizationService.authorizeByQrCode(request);
+        assertEquals("Иванов", response.lastName());
+        assertEquals("Иван", response.firstName());
+        assertEquals("Иванович", response.middleName());
+        verify(qrCodeService).markAsUsed(16L);
+        verify(qrCodeService).generateNewQrCode(18L);
+
+    }
+
+}

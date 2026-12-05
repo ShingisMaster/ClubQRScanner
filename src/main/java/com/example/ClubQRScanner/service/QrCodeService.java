@@ -3,18 +3,18 @@ package com.example.ClubQRScanner.service;
 import com.example.ClubQRScanner.dto.qrcode.PatchQrCodeRequest;
 import com.example.ClubQRScanner.dto.qrcode.QrCodeResponse;
 import com.example.ClubQRScanner.dto.qrcode.UpdateQrCodeRequest;
+import com.example.ClubQRScanner.exception.QrCodeAlreadyUsedException;
 import com.example.ClubQRScanner.entity.QrCode;
 import com.example.ClubQRScanner.entity.User;
 import com.example.ClubQRScanner.exception.QrCodeNotFoundException;
 import com.example.ClubQRScanner.exception.UserNotFoundException;
 import com.example.ClubQRScanner.repository.QrCodeRepository;
-import jakarta.persistence.PersistenceContext;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import jakarta.persistence.EntityManager;
+import com.example.ClubQRScanner.exception.QrCodeAlreadyUsedException;
 
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,7 +24,6 @@ public class QrCodeService {
 
     private final QrCodeRepository qrCodeRepository;
 
-    @PersistenceContext
     private final EntityManager entityManager;
 
 
@@ -85,7 +84,6 @@ public class QrCodeService {
         if (qrCodeOptional.isPresent()) {
             QrCode qrCode = qrCodeOptional.get();
             qrCode.setUsed(true);
-            qrCode.setUsed(true);
             qrCodeRepository.saveAndFlush(qrCode);
         } else {
             throw new QrCodeNotFoundException("QR-код с ID " + qrCodeId + " не найден");
@@ -114,16 +112,26 @@ public class QrCodeService {
 
             QrCode qrCode = qrCodeOptional.get();
 
+            if (qrCode.isUsed() && Boolean.FALSE.equals(request.used())) {
+                throw new QrCodeAlreadyUsedException(
+                        "Использованный QR-код нельзя повторно активировать"
+                );
+            }
+
             qrCode.setCode(request.code());
-            qrCode.setUsed(request.used());
+
+            if (Boolean.TRUE.equals(request.used()) && !qrCode.isUsed()) {
+                qrCode.setUsed(true);
+            }
 
             return mapToResponse(qrCode);
 
         } else {
             throw new QrCodeNotFoundException("QR-код с ID " + id + " не найден");
-
         }
     }
+
+
     @Transactional
     public QrCodeResponse patchQrCode(Long id, PatchQrCodeRequest request) {
 
@@ -135,14 +143,19 @@ public class QrCodeService {
 
         QrCode qrCode = qrCodeOptional.get();
 
+        if (Boolean.FALSE.equals(request.used()) && qrCode.isUsed()) {
+            throw new QrCodeAlreadyUsedException(
+                    "Использованный QR-код нельзя повторно активировать"
+            );
+        }
+
         if (request.code() != null) {
             qrCode.setCode(request.code());
         }
 
-        if (request.used() != null) {
-            qrCode.setUsed(request.used());
+        if (Boolean.TRUE.equals(request.used()) && !qrCode.isUsed()) {
+            qrCode.setUsed(true);
         }
-
 
         return mapToResponse(qrCode);
     }

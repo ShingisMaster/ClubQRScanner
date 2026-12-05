@@ -1,6 +1,6 @@
 package com.example.ClubQRScanner.controller;
 
-import io.swagger.v3.oas.annotations.tags.Tag;
+
 import com.example.ClubQRScanner.dto.user.CreateUserRequest;
 import com.example.ClubQRScanner.dto.user.PatchUserRequest;
 import com.example.ClubQRScanner.dto.user.UpdateUserRequest;
@@ -12,7 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
+
 
 @RestController
 @RequestMapping("/api/users")

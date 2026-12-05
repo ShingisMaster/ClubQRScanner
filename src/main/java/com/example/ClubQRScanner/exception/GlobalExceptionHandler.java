@@ -34,6 +34,11 @@ public class GlobalExceptionHandler {
                 .body(exception.getMessage());
     }
 
+    @ExceptionHandler(QrCodeAlreadyUsedException.class)
+    public ResponseEntity<String> handleQrCodeAlreadyUsed(QrCodeAlreadyUsedException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(exception.getMessage());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<String> handleGlobalException(Exception exception) {
         log.error("Внутренняя ошибка сервера", exception);

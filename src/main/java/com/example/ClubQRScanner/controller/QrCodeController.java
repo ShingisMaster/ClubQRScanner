@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
 
 import java.util.List;
-import java.util.Optional;
-//проверки на возврат состояний?
+
+
 @RestController
 @RequestMapping("/api/qr-codes")
 
@@ -26,9 +26,7 @@ public class QrCodeController {
 
     @GetMapping("/{id}")
     public ResponseEntity<QrCodeResponse> getQrCodeById(@PathVariable Long id) {
-
-        Optional<QrCodeResponse> qrCode = qrCodeService.findById(id);
-        return  ResponseEntity.of(qrCodeService.findById(id));
+        return ResponseEntity.of(qrCodeService.findById(id));
     }
 
     @GetMapping("/user/{userId}")

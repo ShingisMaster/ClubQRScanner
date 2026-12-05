@@ -18,8 +18,8 @@ public class AuthorizationService {
     private final UserService userService;
     private final QrCodeService qrCodeService;
 
-    private AuthorizationResponse mapToResponse(String lastName, String firstName, String middleNmae) {
-        return new AuthorizationResponse(lastName, firstName, middleNmae);
+    private AuthorizationResponse mapToResponse(String lastName, String firstName, String middleName) {
+        return new AuthorizationResponse(lastName, firstName, middleName);
     }
 
     public AuthorizationService(UserService userService, QrCodeService qrCodeService) {
