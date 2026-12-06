@@ -1,6 +1,7 @@
 package com.example.ClubQRScanner.service;
 
 import com.example.ClubQRScanner.exception.InvalidQrCodeException;
+import com.example.ClubQRScanner.exception.UserNotFoundException;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
@@ -79,15 +80,35 @@ class AuthorizationServiceTest {
 
         AuthorizationRequest request = new AuthorizationRequest(code);
 
-        when(qrCodeService.findValidQrCode(code))
-                .thenReturn(Optional.empty());
+        when(qrCodeService.findValidQrCode(code)).thenReturn(Optional.empty());
 
-        assertThrows(
-                InvalidQrCodeException.class,
-                () -> authorizationService.authorizeByQrCode(request)
-        );
+        assertThrows(InvalidQrCodeException.class, () -> authorizationService.authorizeByQrCode(request));
 
         verifyNoInteractions(userService);
+        verify(qrCodeService, never()).markAsUsed(anyLong());
+        verify(qrCodeService, never()).generateNewQrCode(anyLong());
+    }
+
+
+    @Test
+    void authorizeByQrCode_shouldThrowExceptionWhenUserIsNotFound() {
+
+        UUID code = UUID.randomUUID();
+
+        AuthorizationRequest request = new AuthorizationRequest(code);
+
+        QrCodeResponse qrCode = new QrCodeResponse(
+                16L, 18L, code, false, LocalDateTime.now(), null
+        );
+
+        when(qrCodeService.findValidQrCode(code)).thenReturn(Optional.of(qrCode));
+
+        when(userService.findUserById(18L)).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> authorizationService.authorizeByQrCode(request));
+
+        verify(qrCodeService, never()).markAsUsed(anyLong());
+        verify(qrCodeService, never()).generateNewQrCode(anyLong());
     }
 
 }
