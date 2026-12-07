@@ -118,8 +118,6 @@ public class QrCodeService {
                 );
             }
 
-            qrCode.setCode(request.code());
-
             if (Boolean.TRUE.equals(request.used()) && !qrCode.isUsed()) {
                 qrCode.setUsed(true);
             }
