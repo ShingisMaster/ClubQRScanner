@@ -1,6 +1,9 @@
 spring:
   application:
     name: ClubQRScannerApplication
+  sql:
+    init:
+      mode: always
 
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5433/QRClub}
